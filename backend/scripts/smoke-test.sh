@@ -3,6 +3,7 @@ set -euo pipefail
 
 API="${API:-http://localhost:8080/api/v1}"
 PASSWORD="${DEMO_PASSWORD:-Estin2026dev}"
+STUDENT_EMAIL="${SMOKE_STUDENT:-riad.demo@estin.dz}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -46,7 +47,7 @@ upload() {
 printf '%%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%%%EOF\n' > "$WORK/proof.pdf"
 printf 'PK\003\004 not a pdf' > "$WORK/fake.pdf"
 
-STUDENT=$(login etudiant.demo@estin.dz)
+STUDENT=$(login "$STUDENT_EMAIL")
 REVIEWER=$(login examinateur.demo@estin.dz)
 SUPER=$(login superadmin.demo@estin.dz)
 echo "OK    connexions étudiant, examinateur, administrateur habilité"
