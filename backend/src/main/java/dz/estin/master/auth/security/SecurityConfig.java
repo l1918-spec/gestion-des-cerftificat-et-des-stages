@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -88,9 +89,25 @@ public class SecurityConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(SecretKey jwtSecretKey, AppProperties properties) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.security().jwtIssuer()));
-        return decoder;
+        NimbusJwtDecoder localDecoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+        localDecoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.security().jwtIssuer()));
+        if (!properties.security().externalEnabled()) {
+            return localDecoder;
+        }
+        AppProperties.External external = properties.security().external();
+        NimbusJwtDecoder externalDecoder = NimbusJwtDecoder.withJwkSetUri(external.jwkSetUri()).build();
+        externalDecoder.setJwtValidator(external.issuer() == null || external.issuer().isBlank()
+                ? JwtValidators.createDefault()
+                : JwtValidators.createDefaultWithIssuer(external.issuer()));
+        return token -> {
+            try {
+                return localDecoder.decode(token);
+            } catch (JwtException localFailure) {
+                return externalDecoder.decode(token);
+            }
+        };
     }
 
     @Bean
