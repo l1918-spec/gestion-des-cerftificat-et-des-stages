@@ -7,6 +7,7 @@ import dz.estin.master.auth.dto.AuthDtos.StaffCreateRequest;
 import dz.estin.master.auth.dto.AuthDtos.StaffResponse;
 import dz.estin.master.auth.dto.AuthDtos.StaffStatusRequest;
 import dz.estin.master.common.api.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -38,12 +39,14 @@ public class AdminStaffController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer un compte examinateur ou administrateur")
     public ApiResponse<StaffResponse> create(@AuthenticationPrincipal AuthenticatedUser user,
                                              @Valid @RequestBody StaffCreateRequest request) {
         return ApiResponse.ok(staffService.create(user, request), "Compte créé.");
     }
 
     @GetMapping
+    @Operation(summary = "Lister les comptes du personnel")
     public ApiResponse<List<StaffResponse>> list(@RequestParam(required = false) Integer page,
                                                  @RequestParam(required = false) Integer pageSize,
                                                  @RequestParam(required = false) String sort,
@@ -52,6 +55,7 @@ public class AdminStaffController {
     }
 
     @PatchMapping("/{id}/status")
+    @Operation(summary = "Activer ou désactiver un compte")
     public ApiResponse<StaffResponse> changeStatus(@AuthenticationPrincipal AuthenticatedUser user,
                                                    @PathVariable UUID id,
                                                    @Valid @RequestBody StaffStatusRequest request) {

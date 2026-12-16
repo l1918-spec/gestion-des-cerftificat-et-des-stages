@@ -16,6 +16,7 @@ import dz.estin.master.dossier.DossierStatus;
 import dz.estin.master.dossier.DossierType;
 import dz.estin.master.eligibility.EligibilityStatus;
 import dz.estin.master.student.Student;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.Clock;
 import java.time.Instant;
@@ -170,13 +171,13 @@ public class ExportService {
     }
 
     public record ExportRequest(
-            @NotNull ExportFormat format,
-            @NotNull ReportKind report,
+            @Schema(example = "XLSX") @NotNull ExportFormat format,
+            @Schema(example = "ELIGIBILITY") @NotNull ReportKind report,
             String query,
             String program,
             String specialty,
             String academicYear,
-            EligibilityStatus eligibility,
+            @Schema(example = "ELIGIBLE") EligibilityStatus eligibility,
             Boolean hasIncomplete,
             Boolean registeredOnly,
             List<DossierStatus> statuses,

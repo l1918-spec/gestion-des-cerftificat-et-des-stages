@@ -24,7 +24,19 @@ public class CoreConfig {
                 .info(new Info()
                         .title("ESTIN-Master API")
                         .version("v1")
-                        .description("Gestion des certifications, des stages et de l'admissibilité au Master"))
+                        .description("""
+                                Gestion des certifications, des stages et de l'admissibilité au Master (SIG ESTIN).
+
+                                Authentification : appelez `POST /api/v1/auth/login`, copiez `data.accessToken`, \
+                                puis cliquez sur **Authorize** et collez le jeton.
+
+                                Comptes de démonstration (profil dev, mot de passe `Estin2026dev`) : \
+                                `etudiant.demo@estin.dz`, `examinateur.demo@estin.dz`, `admin.demo@estin.dz`, \
+                                `superadmin.demo@estin.dz`.
+
+                                Toutes les réponses suivent le format `{ success, data, message }` ou \
+                                `{ success: false, error: { code, message, details } }`.
+                                """))
                 .components(new Components().addSecuritySchemes("bearer",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList("bearer"));

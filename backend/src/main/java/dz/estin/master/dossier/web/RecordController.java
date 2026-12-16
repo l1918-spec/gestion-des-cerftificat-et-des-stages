@@ -8,6 +8,7 @@ import dz.estin.master.dossier.dto.DossierDtos.DuplicateCheckResponse;
 import dz.estin.master.dossier.service.DossierService;
 import dz.estin.master.dossier.service.SubmissionService;
 import dz.estin.master.history.HistoryService.DossierEventResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -38,11 +39,13 @@ public class RecordController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Détail d'un dossier (propriétaire ou personnel)")
     public ApiResponse<DossierResponse> get(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(dossierService.get(user, id));
     }
 
     @GetMapping("/{id}/history")
+    @Operation(summary = "Historique d'un dossier")
     public ApiResponse<List<DossierEventResponse>> history(@AuthenticationPrincipal AuthenticatedUser user,
                                                            @PathVariable UUID id) {
         return ApiResponse.ok(dossierService.history(user, id));
@@ -50,6 +53,7 @@ public class RecordController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize(STUDENT_ONLY)
+    @Operation(summary = "Supprimer un brouillon")
     public ApiResponse<Void> deleteDraft(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         dossierService.deleteDraft(user, id);
         return ApiResponse.ok(null, "Brouillon supprimé.");
@@ -57,12 +61,14 @@ public class RecordController {
 
     @PostMapping("/{id}/withdraw")
     @PreAuthorize(STUDENT_ONLY)
+    @Operation(summary = "Retirer un dossier soumis pas encore pris en charge")
     public ApiResponse<DossierResponse> withdraw(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(submissionService.withdraw(user, id), "Dossier retiré et repassé en brouillon.");
     }
 
     @PostMapping("/check-duplicate")
     @PreAuthorize(STUDENT_ONLY)
+    @Operation(summary = "Vérifier un doublon et les places disponibles avant de déclarer")
     public ApiResponse<DuplicateCheckResponse> checkDuplicate(@AuthenticationPrincipal AuthenticatedUser user,
                                                               @Valid @RequestBody DuplicateCheckRequest request) {
         return ApiResponse.ok(dossierService.checkDuplicate(user, request));
