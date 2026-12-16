@@ -56,7 +56,8 @@ expect 403 "$(call GET /admin/records "$STUDENT")" "un étudiant n'accède pas �
 
 declare -a IDS=()
 for i in 1 2; do
-    expect 201 "$(call POST /certifications "$STUDENT" "{\"title\":\"Certification smoke $i $RANDOM\",\"issuer\":\"Cisco\",\"domain\":\"Cybersécurité\",\"obtainedAt\":\"2026-0$i-15\",\"durationHours\":40}")" "brouillon certification $i"
+    body="{\"title\":\"Certification smoke $i $RANDOM\",\"issuer\":\"Cisco\",\"domain\":\"Cybersecurite\",\"obtainedAt\":\"2026-0$i-15\",\"durationHours\":40}"
+    expect 201 "$(call POST /certifications "$STUDENT" "$body")" "brouillon certification $i"
     id=$(json "['data']['id']" < "$WORK/out")
     expect 422 "$(call POST "/certifications/$id/submit" "$STUDENT")" "soumission refusée sans justificatif"
     expect 201 "$(upload "$STUDENT" "/certifications/$id")" "justificatif PDF déposé"
@@ -65,7 +66,8 @@ for i in 1 2; do
 done
 
 for i in 1 2; do
-    expect 201 "$(call POST /internships "$STUDENT" "{\"title\":\"Stage smoke $i\",\"organization\":\"Entreprise $RANDOM\",\"startDate\":\"2025-0$((i + 1))-01\",\"endDate\":\"2025-0$((i + 2))-28\",\"missions\":\"Développement backend\"}")" "brouillon stage $i"
+    body="{\"title\":\"Stage smoke $i\",\"organization\":\"Entreprise $RANDOM\",\"startDate\":\"2025-0$((i + 1))-01\",\"endDate\":\"2025-0$((i + 2))-28\",\"missions\":\"Developpement backend\"}"
+    expect 201 "$(call POST /internships "$STUDENT" "$body")" "brouillon stage $i"
     id=$(json "['data']['id']" < "$WORK/out")
     status=$(curl -s -o "$WORK/out" -w '%{http_code}' -X POST "$API/internships/$id/documents?kind=INTERNSHIP_ATTESTATION" \
         -H "Authorization: Bearer $STUDENT" -F "file=@$WORK/fake.pdf;type=application/pdf")
