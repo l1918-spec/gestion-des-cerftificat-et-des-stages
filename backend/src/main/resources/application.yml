@@ -60,6 +60,11 @@ app:
     jwt-secret: ${JWT_SECRET}
     jwt-issuer: ${JWT_ISSUER:estin-master}
     jwt-expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+    external:
+      jwk-set-uri: ${SIG_JWK_SET_URI:}
+      issuer: ${SIG_ISSUER:}
+      email-claim: ${SIG_EMAIL_CLAIM:email}
+      auto-provision-students: ${SIG_AUTO_PROVISION_STUDENTS:true}
   auth:
     allowed-email-domain: ${ALLOWED_EMAIL_DOMAIN:estin.dz}
     verification-code-ttl-minutes: 15

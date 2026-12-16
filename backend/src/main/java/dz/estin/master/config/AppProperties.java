@@ -16,7 +16,14 @@ public record AppProperties(
         Cors cors,
         RateLimit rateLimit) {
 
-    public record Security(String jwtSecret, String jwtIssuer, long jwtExpirationMinutes) {
+    public record Security(String jwtSecret, String jwtIssuer, long jwtExpirationMinutes, External external) {
+
+        public boolean externalEnabled() {
+            return external != null && external.jwkSetUri() != null && !external.jwkSetUri().isBlank();
+        }
+    }
+
+    public record External(String jwkSetUri, String issuer, String emailClaim, boolean autoProvisionStudents) {
     }
 
     public record Auth(
