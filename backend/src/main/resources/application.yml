@@ -40,6 +40,9 @@ spring:
             enable: ${MAIL_STARTTLS:false}
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
