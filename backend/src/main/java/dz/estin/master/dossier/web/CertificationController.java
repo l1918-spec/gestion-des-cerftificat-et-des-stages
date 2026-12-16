@@ -13,6 +13,7 @@ import dz.estin.master.dossier.dto.DossierDtos.DossierResponse;
 import dz.estin.master.dossier.dto.DossierDtos.DossierSummary;
 import dz.estin.master.dossier.service.DossierService;
 import dz.estin.master.dossier.service.SubmissionService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -50,12 +51,14 @@ public class CertificationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer une certification en brouillon")
     public ApiResponse<DossierResponse> create(@AuthenticationPrincipal AuthenticatedUser user,
                                                @Valid @RequestBody CertificationCreateRequest request) {
         return ApiResponse.ok(dossierService.createCertification(user, request), "Brouillon enregistré.");
     }
 
     @GetMapping
+    @Operation(summary = "Lister mes certifications")
     public ApiResponse<List<DossierSummary>> list(@AuthenticationPrincipal AuthenticatedUser user,
                                                   @RequestParam(required = false) DossierStatus status,
                                                   @RequestParam(required = false) Integer page,
@@ -67,17 +70,20 @@ public class CertificationController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Détail d'une certification")
     public ApiResponse<DossierResponse> get(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(dossierService.getOwned(user, id, DossierType.CERTIFICATION));
     }
 
     @PatchMapping("/{id}")
+    @Operation(summary = "Modifier une certification (brouillon ou à compléter)")
     public ApiResponse<DossierResponse> update(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
                                                @Valid @RequestBody CertificationUpdateRequest request) {
         return ApiResponse.ok(dossierService.updateCertification(user, id, request), "Dossier mis à jour.");
     }
 
     @PostMapping("/{id}/submit")
+    @Operation(summary = "Soumettre une certification pour validation")
     public ApiResponse<DossierResponse> submit(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(submissionService.submit(user, id, DossierType.CERTIFICATION),
                 "Dossier soumis pour validation.");
@@ -85,6 +91,7 @@ public class CertificationController {
 
     @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Déposer ou remplacer le justificatif PDF")
     public ApiResponse<DocumentResponse> uploadDocument(@AuthenticationPrincipal AuthenticatedUser user,
                                                         @PathVariable UUID id,
                                                         @RequestParam(required = false) DocumentKind kind,

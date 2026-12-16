@@ -13,6 +13,7 @@ import dz.estin.master.eligibility.EligibilityResponse;
 import dz.estin.master.eligibility.EligibilityService;
 import dz.estin.master.eligibility.EligibilityService.SettingsResponse;
 import dz.estin.master.eligibility.EligibilityStatus;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -47,6 +48,7 @@ public class AdminStudentController {
 
     @GetMapping({"/students", "/eligibility"})
     @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Liste des étudiants avec leur admissibilité, filtrable")
     public ApiResponse<List<StudentEligibilityRow>> students(
             @RequestParam(name = "q", required = false) String query,
             @RequestParam(required = false) String program,
@@ -66,18 +68,21 @@ public class AdminStudentController {
 
     @GetMapping("/students/{id}")
     @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Fiche étudiant : profil, admissibilité, quotas, dossiers")
     public ApiResponse<StudentDetail> student(@PathVariable UUID id) {
         return ApiResponse.ok(studentAdminService.detail(id));
     }
 
     @GetMapping("/students/{id}/eligibility")
     @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Admissibilité d'un étudiant")
     public ApiResponse<EligibilityResponse> studentEligibility(@PathVariable UUID id) {
         return ApiResponse.ok(studentAdminService.eligibility(id));
     }
 
     @PostMapping(value = "/students/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize(Authorities.SUPER_ADMIN)
+    @Operation(summary = "Importer ou mettre à jour la base étudiante (CSV)")
     public ApiResponse<ImportResult> importStudents(@AuthenticationPrincipal AuthenticatedUser user,
                                                     @RequestPart("file") MultipartFile file) {
         return ApiResponse.ok(studentAdminService.importCsv(user, file), "Import terminé.");
@@ -85,12 +90,14 @@ public class AdminStudentController {
 
     @GetMapping("/settings/eligibility")
     @PreAuthorize(Authorities.STAFF)
+    @Operation(summary = "Paramètres d'admissibilité")
     public ApiResponse<SettingsResponse> settings() {
         return ApiResponse.ok(eligibilityService.settings());
     }
 
     @PutMapping("/settings/eligibility")
     @PreAuthorize(Authorities.SUPER_ADMIN)
+    @Operation(summary = "Modifier le seuil d'admissibilité et recalculer tous les étudiants")
     public ApiResponse<SettingsResponse> updateSettings(@AuthenticationPrincipal AuthenticatedUser user,
                                                         @Valid @RequestBody ThresholdRequest request) {
         return ApiResponse.ok(eligibilityService.updateThreshold(user, request.threshold()),

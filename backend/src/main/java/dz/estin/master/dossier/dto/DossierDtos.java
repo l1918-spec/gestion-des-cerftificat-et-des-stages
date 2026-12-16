@@ -3,6 +3,7 @@ package dz.estin.master.dossier.dto;
 import dz.estin.master.document.DocumentKind;
 import dz.estin.master.dossier.DossierStatus;
 import dz.estin.master.dossier.DossierType;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,18 +21,18 @@ public final class DossierDtos {
     }
 
     public record CertificationCreateRequest(
-            @NotBlank @Size(max = 200) String title,
-            @Size(max = 200) String issuer,
-            @Size(max = 150) String domain,
-            @PastOrPresent LocalDate obtainedAt,
-            @Positive @Max(5000) Integer durationHours,
-            LocalDate expiresAt,
-            @Size(max = 4000) String description) {
+            @Schema(example = "Cisco Network Security") @NotBlank @Size(max = 200) String title,
+            @Schema(example = "Cisco") @Size(max = 200) String issuer,
+            @Schema(example = "Cybersécurité") @Size(max = 150) String domain,
+            @Schema(example = "2026-10-12") @PastOrPresent LocalDate obtainedAt,
+            @Schema(example = "75") @Positive @Max(5000) Integer durationHours,
+            @Schema(example = "2029-10-12") LocalDate expiresAt,
+            @Schema(example = "Sécurité des réseaux, pare-feu, VPN") @Size(max = 4000) String description) {
     }
 
     public record CertificationUpdateRequest(
             @Size(max = 200) String title,
-            @Size(max = 200) String issuer,
+            @Schema(example = "Cisco Networking Academy") @Size(max = 200) String issuer,
             @Size(max = 150) String domain,
             @PastOrPresent LocalDate obtainedAt,
             @Positive @Max(5000) Integer durationHours,
@@ -40,20 +41,20 @@ public final class DossierDtos {
     }
 
     public record InternshipCreateRequest(
-            @NotBlank @Size(max = 200) String title,
-            @Size(max = 200) String organization,
-            @Size(max = 150) String department,
-            LocalDate startDate,
-            LocalDate endDate,
-            @Size(max = 4000) String missions,
-            @Size(max = 4000) String skills,
-            @Size(max = 150) String supervisor) {
+            @Schema(example = "Stage en développement backend") @NotBlank @Size(max = 200) String title,
+            @Schema(example = "Sonatrach") @Size(max = 200) String organization,
+            @Schema(example = "DSI") @Size(max = 150) String department,
+            @Schema(example = "2026-02-01") LocalDate startDate,
+            @Schema(example = "2026-06-30") LocalDate endDate,
+            @Schema(example = "Conception et développement d'une API REST") @Size(max = 4000) String missions,
+            @Schema(example = "Spring Boot, PostgreSQL, Docker") @Size(max = 4000) String skills,
+            @Schema(example = "M. Benali") @Size(max = 150) String supervisor) {
     }
 
     public record InternshipUpdateRequest(
             @Size(max = 200) String title,
             @Size(max = 200) String organization,
-            @Size(max = 150) String department,
+            @Schema(example = "Direction des systèmes d'information") @Size(max = 150) String department,
             LocalDate startDate,
             LocalDate endDate,
             @Size(max = 4000) String missions,
@@ -62,19 +63,23 @@ public final class DossierDtos {
     }
 
     public record DuplicateCheckRequest(
-            @NotNull DossierType type,
-            @Size(max = 200) String title,
-            @Size(max = 200) String issuer,
-            LocalDate obtainedAt,
+            @Schema(example = "CERTIFICATION") @NotNull DossierType type,
+            @Schema(example = "Cisco Network Security") @Size(max = 200) String title,
+            @Schema(example = "Cisco") @Size(max = 200) String issuer,
+            @Schema(example = "2026-10-12") LocalDate obtainedAt,
             @Size(max = 200) String organization,
             LocalDate startDate,
             LocalDate endDate) {
     }
 
-    public record DecisionRequest(@NotNull DossierStatus decision, @Size(max = 2000) String reason) {
+    public record DecisionRequest(
+            @Schema(example = "NEEDS_COMPLETION") @NotNull DossierStatus decision,
+            @Schema(example = "Le rapport de stage est illisible.") @Size(max = 2000) String reason) {
     }
 
-    public record ReviseDecisionRequest(@NotNull DossierStatus newStatus, @NotBlank @Size(max = 2000) String reason) {
+    public record ReviseDecisionRequest(
+            @Schema(example = "REJECTED") @NotNull DossierStatus newStatus,
+            @Schema(example = "Attestation non authentique après vérification.") @NotBlank @Size(max = 2000) String reason) {
     }
 
     public record CertificationDetails(

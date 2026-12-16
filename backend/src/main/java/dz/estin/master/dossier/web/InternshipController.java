@@ -13,6 +13,7 @@ import dz.estin.master.dossier.dto.DossierDtos.InternshipCreateRequest;
 import dz.estin.master.dossier.dto.DossierDtos.InternshipUpdateRequest;
 import dz.estin.master.dossier.service.DossierService;
 import dz.estin.master.dossier.service.SubmissionService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -50,12 +51,14 @@ public class InternshipController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer un stage en brouillon")
     public ApiResponse<DossierResponse> create(@AuthenticationPrincipal AuthenticatedUser user,
                                                @Valid @RequestBody InternshipCreateRequest request) {
         return ApiResponse.ok(dossierService.createInternship(user, request), "Brouillon enregistré.");
     }
 
     @GetMapping
+    @Operation(summary = "Lister mes stages")
     public ApiResponse<List<DossierSummary>> list(@AuthenticationPrincipal AuthenticatedUser user,
                                                   @RequestParam(required = false) DossierStatus status,
                                                   @RequestParam(required = false) Integer page,
@@ -67,17 +70,20 @@ public class InternshipController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Détail d'un stage")
     public ApiResponse<DossierResponse> get(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(dossierService.getOwned(user, id, DossierType.INTERNSHIP));
     }
 
     @PatchMapping("/{id}")
+    @Operation(summary = "Modifier un stage (brouillon ou à compléter)")
     public ApiResponse<DossierResponse> update(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
                                                @Valid @RequestBody InternshipUpdateRequest request) {
         return ApiResponse.ok(dossierService.updateInternship(user, id, request), "Dossier mis à jour.");
     }
 
     @PostMapping("/{id}/submit")
+    @Operation(summary = "Soumettre un stage pour validation")
     public ApiResponse<DossierResponse> submit(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
         return ApiResponse.ok(submissionService.submit(user, id, DossierType.INTERNSHIP),
                 "Dossier soumis pour validation.");
@@ -85,6 +91,7 @@ public class InternshipController {
 
     @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Déposer ou remplacer une pièce du stage (attestation, convention, rapport)")
     public ApiResponse<DocumentResponse> uploadDocument(@AuthenticationPrincipal AuthenticatedUser user,
                                                         @PathVariable UUID id,
                                                         @RequestParam DocumentKind kind,

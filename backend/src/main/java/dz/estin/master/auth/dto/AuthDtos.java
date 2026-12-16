@@ -3,6 +3,7 @@ package dz.estin.master.auth.dto;
 import dz.estin.master.auth.AccountStatus;
 import dz.estin.master.auth.Role;
 import dz.estin.master.student.dto.StudentProfile;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,25 +22,27 @@ public final class AuthDtos {
     }
 
     public record RegisterRequest(
-            @NotBlank @Email @Size(max = 190) String email,
-            @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String password) {
+            @Schema(example = "prenom.nom@estin.dz") @NotBlank @Email @Size(max = 190) String email,
+            @Schema(example = "MotDePasse2026") @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String password) {
     }
 
     public record VerifyCodeRequest(
-            @NotBlank @Email String email,
-            @NotBlank @Pattern(regexp = "\\d{6}", message = "Le code contient 6 chiffres.") String code) {
+            @Schema(example = "prenom.nom@estin.dz") @NotBlank @Email String email,
+            @Schema(example = "482913") @NotBlank @Pattern(regexp = "\\d{6}", message = "Le code contient 6 chiffres.") String code) {
     }
 
-    public record EmailRequest(@NotBlank @Email String email) {
+    public record EmailRequest(@Schema(example = "prenom.nom@estin.dz") @NotBlank @Email String email) {
     }
 
-    public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
+    public record LoginRequest(
+            @Schema(example = "etudiant.demo@estin.dz") @NotBlank @Email String email,
+            @Schema(example = "Estin2026dev") @NotBlank String password) {
     }
 
     public record ResetPasswordRequest(
-            @NotBlank @Email String email,
-            @NotBlank @Pattern(regexp = "\\d{6}", message = "Le code contient 6 chiffres.") String code,
-            @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String newPassword) {
+            @Schema(example = "prenom.nom@estin.dz") @NotBlank @Email String email,
+            @Schema(example = "482913") @NotBlank @Pattern(regexp = "\\d{6}", message = "Le code contient 6 chiffres.") String code,
+            @Schema(example = "NouveauMotDePasse2026") @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String newPassword) {
     }
 
     public record ChangePasswordRequest(
@@ -63,9 +66,9 @@ public final class AuthDtos {
     }
 
     public record StaffCreateRequest(
-            @NotBlank @Email @Size(max = 190) String email,
-            @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String password,
-            @NotNull Role role) {
+            @Schema(example = "examinateur@estin.dz") @NotBlank @Email @Size(max = 190) String email,
+            @Schema(example = "MotDePasse2026") @NotBlank @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE) String password,
+            @Schema(example = "REVIEWER") @NotNull Role role) {
     }
 
     public record StaffStatusRequest(@NotNull AccountStatus status) {

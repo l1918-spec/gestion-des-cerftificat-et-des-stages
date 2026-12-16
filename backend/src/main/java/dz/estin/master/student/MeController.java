@@ -11,6 +11,7 @@ import dz.estin.master.eligibility.EligibilityResponse;
 import dz.estin.master.notification.NotificationService;
 import dz.estin.master.notification.NotificationService.NotificationResponse;
 import dz.estin.master.student.StudentSpaceService.StudentDashboard;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
@@ -40,21 +41,25 @@ public class MeController {
     }
 
     @GetMapping("/dashboard")
+    @Operation(summary = "Tableau de bord étudiant : admissibilité, quotas, statuts, remarques")
     public ApiResponse<StudentDashboard> dashboard(@AuthenticationPrincipal AuthenticatedUser user) {
         return ApiResponse.ok(studentSpaceService.dashboard(user));
     }
 
     @GetMapping("/eligibility")
+    @Operation(summary = "Détail du calcul d'admissibilité au Master")
     public ApiResponse<EligibilityResponse> eligibility(@AuthenticationPrincipal AuthenticatedUser user) {
         return ApiResponse.ok(studentSpaceService.eligibility(user));
     }
 
     @GetMapping("/quotas")
+    @Operation(summary = "Places utilisées et restantes par type de dossier")
     public ApiResponse<List<QuotaResponse>> quotas(@AuthenticationPrincipal AuthenticatedUser user) {
         return ApiResponse.ok(studentSpaceService.quotas(user));
     }
 
     @GetMapping("/records")
+    @Operation(summary = "Liste paginée de mes dossiers")
     public ApiResponse<List<DossierSummary>> records(@AuthenticationPrincipal AuthenticatedUser user,
                                                      @RequestParam(required = false) DossierType type,
                                                      @RequestParam(required = false) DossierStatus status,
@@ -66,6 +71,7 @@ public class MeController {
     }
 
     @GetMapping("/notifications")
+    @Operation(summary = "Mes notifications")
     public ApiResponse<List<NotificationResponse>> notifications(@AuthenticationPrincipal AuthenticatedUser user,
                                                                  @RequestParam(defaultValue = "false") boolean unreadOnly,
                                                                  @RequestParam(required = false) Integer page,
@@ -74,12 +80,14 @@ public class MeController {
     }
 
     @PostMapping("/notifications/{id}/read")
+    @Operation(summary = "Marquer une notification comme lue")
     public ApiResponse<NotificationResponse> markRead(@AuthenticationPrincipal AuthenticatedUser user,
                                                       @PathVariable UUID id) {
         return ApiResponse.ok(notificationService.markRead(user.id(), id));
     }
 
     @PostMapping("/notifications/read-all")
+    @Operation(summary = "Marquer toutes les notifications comme lues")
     public ApiResponse<Map<String, Integer>> markAllRead(@AuthenticationPrincipal AuthenticatedUser user) {
         return ApiResponse.ok(Map.of("updated", notificationService.markAllRead(user.id())));
     }

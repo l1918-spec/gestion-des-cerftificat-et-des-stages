@@ -2,6 +2,7 @@ package dz.estin.master.document;
 
 import dz.estin.master.auth.AuthenticatedUser;
 import dz.estin.master.document.DocumentService.DocumentContent;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -30,6 +31,7 @@ public class DocumentController {
     }
 
     @GetMapping("/{id}/content")
+    @Operation(summary = "Afficher ou télécharger un PDF (propriétaire ou personnel)")
     public ResponseEntity<Resource> content(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
                                             @RequestParam(defaultValue = "false") boolean download) {
         DocumentContent content = documentService.open(user, id);

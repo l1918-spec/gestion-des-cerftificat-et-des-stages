@@ -16,6 +16,7 @@ import dz.estin.master.dossier.dto.DossierDtos.ReviseDecisionRequest;
 import dz.estin.master.dossier.dto.DossierDtos.SuspectedDuplicate;
 import dz.estin.master.dossier.service.ReviewService;
 import dz.estin.master.history.HistoryService.DossierEventResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -47,6 +48,7 @@ public class AdminRecordController {
     }
 
     @GetMapping
+    @Operation(summary = "File d'examen et recherche des dossiers")
     public ApiResponse<List<AdminDossierRow>> search(
             @RequestParam(name = "status", required = false) List<DossierStatus> statuses,
             @RequestParam(required = false) DossierType type,
@@ -71,27 +73,32 @@ public class AdminRecordController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Dossier complet : pièces, versions, historique, doublons suspects, admissibilité")
     public ApiResponse<AdminDossierDetail> detail(@PathVariable UUID id) {
         return ApiResponse.ok(adminDossierService.detail(id));
     }
 
     @GetMapping("/{id}/history")
+    @Operation(summary = "Historique des décisions et des versions")
     public ApiResponse<List<DossierEventResponse>> history(@PathVariable UUID id) {
         return ApiResponse.ok(adminDossierService.history(id));
     }
 
     @GetMapping("/{id}/duplicates")
+    @Operation(summary = "Doublons suspects d'un dossier")
     public ApiResponse<List<SuspectedDuplicate>> duplicates(@PathVariable UUID id) {
         return ApiResponse.ok(adminDossierService.duplicates(id));
     }
 
     @PostMapping("/{id}/start-review")
+    @Operation(summary = "Prendre en charge un dossier soumis")
     public ApiResponse<DossierResponse> startReview(@AuthenticationPrincipal AuthenticatedUser user,
                                                     @PathVariable UUID id) {
         return ApiResponse.ok(reviewService.startReview(user, id), "Dossier pris en charge.");
     }
 
     @PostMapping("/{id}/decision")
+    @Operation(summary = "Valider, refuser ou demander une correction (motif obligatoire sauf validation)")
     public ApiResponse<DossierResponse> decide(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
                                                @Valid @RequestBody DecisionRequest request) {
         return ApiResponse.ok(reviewService.decide(user, id, request.decision(), request.reason()),
@@ -100,6 +107,7 @@ public class AdminRecordController {
 
     @PostMapping("/{id}/revise-decision")
     @PreAuthorize(Authorities.SUPER_ADMIN)
+    @Operation(summary = "Modifier une décision déjà prise (administrateur habilité)")
     public ApiResponse<DossierResponse> revise(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id,
                                                @Valid @RequestBody ReviseDecisionRequest request) {
         return ApiResponse.ok(reviewService.reviseDecision(user, id, request.newStatus(), request.reason()),
@@ -108,6 +116,7 @@ public class AdminRecordController {
 
     @PostMapping("/{id}/cancel-approval")
     @PreAuthorize(Authorities.SUPER_ADMIN)
+    @Operation(summary = "Annuler une validation avec motif (administrateur habilité)")
     public ApiResponse<DossierResponse> cancelApproval(@AuthenticationPrincipal AuthenticatedUser user,
                                                        @PathVariable UUID id,
                                                        @Valid @RequestBody ReviseDecisionRequest request) {
