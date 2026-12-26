@@ -57,7 +57,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 		);
 	}
 	function changeSession(next: Role | null) {
-		if (!testMode) return;
+		if (!testMode && next !== null) return;
 		if (next === null) setDossiers(seedDossiers);
 		writeRole(next);
 		router.replace(sessionDestination(next));

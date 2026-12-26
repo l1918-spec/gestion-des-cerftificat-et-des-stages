@@ -1,7 +1,8 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { testMode, writeRole } from "@/lib/demo-session";
+import { sessionDestination, testMode, writeRole } from "@/lib/demo-session";
+import { apiUrl, login } from "@/lib/api";
 import Image from "next/image";
 import { Brand } from "./header";
 import { Button, Field, FormError } from "./ui";
@@ -9,10 +10,14 @@ export default function Login() {
 	const router = useRouter();
 	const [errors, setErrors] = useState({ email: "", password: "" });
 	const testing = testMode;
+	const enabled = testing || !!apiUrl;
+	const [failure, setFailure] = useState("");
+	const [pending, setPending] = useState(false);
 
-	function onLogin(event: FormEvent<HTMLFormElement>) {
+	async function onLogin(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!testing) return;
+		if (!enabled || pending) return;
+		setFailure("");
 		const form = event.currentTarget;
 		const email = form.elements.namedItem("email") as HTMLInputElement;
 		const password = form.elements.namedItem(
@@ -33,8 +38,20 @@ export default function Login() {
 			(next.email ? email : password).focus();
 			return;
 		}
-		writeRole("student");
-		router.replace("/etudiant");
+		if (testing) {
+			writeRole("student");
+			router.replace("/etudiant");
+			return;
+		}
+		setPending(true);
+		try {
+			const role = await login(email.value.trim(), password.value);
+			writeRole(role);
+			router.replace(sessionDestination(role));
+		} catch (error) {
+			setFailure((error as Error).message);
+			setPending(false);
+		}
 	}
 	return (
 		<main className="login-page">
@@ -54,7 +71,7 @@ export default function Login() {
 							type="email"
 							autoComplete={testing ? "off" : "username"}
 							placeholder="prenom.nom@estin.dz"
-							disabled={!testing}
+							disabled={!enabled}
 							required
 							aria-invalid={!!errors.email || undefined}
 							aria-describedby={
@@ -79,7 +96,7 @@ export default function Login() {
 									? "Saisir un mot de passe fictif"
 									: "Saisir votre mot de passe"
 							}
-							disabled={!testing}
+							disabled={!enabled}
 							required
 							aria-invalid={!!errors.password || undefined}
 							aria-describedby={
@@ -96,8 +113,9 @@ export default function Login() {
 							{errors.password}
 						</FormError>
 					</Field>
-					<Button type="submit" disabled={!testing}>
-						Se connecter
+					<FormError id="login-error">{failure}</FormError>
+					<Button type="submit" disabled={!enabled || pending}>
+						{pending ? "Connexion…" : "Se connecter"}
 					</Button>
 					<Button
 						type="button"
@@ -123,7 +141,7 @@ export default function Login() {
 							Mode test · Utilisez une adresse ESTIN et un mot de
 							passe fictifs.
 						</p>
-					) : (
+					) : apiUrl ? null : (
 						<p className="muted small">
 							La connexion institutionnelle sera disponible après
 							l’intégration au SIG ESTIN.
