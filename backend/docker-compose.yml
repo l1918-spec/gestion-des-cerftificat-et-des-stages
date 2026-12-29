@@ -3,14 +3,14 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: estin_master
-      POSTGRES_USER: ${DB_USERNAME:-estin}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-estin}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-estin} -d estin_master"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d estin_master"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -31,9 +31,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_URL: jdbc:postgresql://db:5432/estin_master
-      DB_USERNAME: ${DB_USERNAME:-estin}
-      DB_PASSWORD: ${DB_PASSWORD:-estin}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
       MAIL_ENABLED: "true"
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"

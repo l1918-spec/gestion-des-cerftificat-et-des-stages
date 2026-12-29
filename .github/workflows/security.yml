@@ -1,0 +1,53 @@
+name: Security Scan
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/security.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/security.yml"
+
+jobs:
+  gitleaks:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  trivy:
+    name: Container scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t estin-backend:scan backend/
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: estin-backend:scan
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+
+  dependency-check:
+    name: Dependency CVE scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: OWASP Dependency-Check
+        run: mvn -B org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7
