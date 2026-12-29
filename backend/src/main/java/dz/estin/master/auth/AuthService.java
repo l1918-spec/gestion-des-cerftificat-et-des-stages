@@ -112,12 +112,14 @@ public class AuthService {
         UserAccount account = users.findByEmailIgnoreCase(Text.normalizeEmail(request.email()))
                 .orElseThrow(AuthService::invalidCredentials);
         if (account.isLocked(now)) {
+            audit.recordForAccount(account, "LOGIN_BLOCKED_ACCOUNT_LOCKED", "USER", account.getId(), null);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED",
                     "Compte temporairement verrouillé après plusieurs échecs. Réessayez plus tard.");
         }
         if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
             account.registerFailedLogin(properties.auth().maxFailedLogins(),
                     Duration.ofMinutes(properties.auth().lockMinutes()), now);
+            audit.recordForAccount(account, "LOGIN_FAILED", "USER", account.getId(), null);
             throw invalidCredentials();
         }
         if (account.getStatus() == AccountStatus.PENDING_VERIFICATION) {
